@@ -14,26 +14,12 @@ jobs:
   sync-file:
     runs-on: ubuntu-latest
     steps:
-      # Step 1: 检出当前仓库代码
-      - name: Checkout repository
-        uses: actions/checkout@v5
-      # Step 2: 下载文件并存储到仓库目录
-      - name: Sync Files to HuggingFace
-        env:
-          TOKEN: ${{ secrets.HF_TOKEN }}
-          NAME: ${{ secrets.GIT_NAME }}
-          EMAIL: ${{ secrets.GIT_EMAIL }}
-        run: |
-          git clone https://oauth2:$TOKEN@huggingface.co/spaces/Genius-Society/web_tools ../hf_repo
-          rm -rf ./.git* ./*.py ./*.txt ./LICENSE
-          cp -rf ../hf_repo/.git ../hf_repo/README.md ./
-          if [ -n "$(git status --porcelain)" ]; then
-            echo "Files are different, committing changes..."
-            git config --global user.name "$NAME"
-            git config --global user.email "$EMAIL"
-            git add .
-            git commit -m "Auto sync at $(date +%Y-%m-%d)"
-            git push
-          else
-            echo "Files are the same, no changes."
-          fi
+      # 调用 sync-to-hf-action，将仓库同步到 Hugging Face Space
+      - name: Sync to Hugging Face
+        uses: worm-holes/sync-to-hf-action@main
+        with:
+          token: ${{ secrets.HF_TOKEN }}
+          repo_type: space
+          repo_id: Genius-Society/web_tools
+          # 保持与旧脚本一致：不上传 *.py / *.txt
+          exclude: "*.py,*.txt,LICENSE,README.md,.git*"
